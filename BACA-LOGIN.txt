@@ -1,0 +1,116 @@
+QIRA STORE - LOGIN USER (GOOGLE + OTP NOMOR HP)
+================================================
+
+ALUR UNTUK USER
+  Cek harga -> pilih memori -> pilih kondisi -> "Lanjut ajukan penjualan"
+  -> kalau belum login, diarahkan ke halaman /masuk
+  -> masuk/daftar dengan Google ATAU nomor HP (kode OTP lewat SMS)
+  -> kembali ke form data diri dengan HP yang sama -> kirim pengajuan
+  -> status bisa dipantau di /transaksi ("Transaksi saya"):
+       Menunggu  = status "Menunggu" di dashboard admin
+       Diproses  = status "Dihubungi"
+       Selesai   = status "Selesai"
+       Ditolak   = status "Ditolak"
+  Akun baru otomatis dibuat saat pertama kali masuk (tidak ada kata sandi).
+
+
+STATUS SAAT INI (7 Nov 2026)
+  [x] SQL user_accounts.sql sudah dijalankan
+  [x] Redirect URL http://localhost:3000/auth/callback** sudah ditambahkan
+  [x] Login Google aktif (Google Cloud project "Qira Store", client "Web client 1")
+  [x] Login nomor HP aktif HANYA untuk nomor uji 6281234567890 = 123456
+      (berlaku s/d 3 Des 2027). Kolom Twilio masih berisi nilai contoh.
+  [ ] Sebelum online: isi kunci Twilio asli di Supabase > Providers > Phone
+  [ ] Sebelum online: tambahkan domain asli di Supabase (Site URL + Redirect
+      URLs) dan di Google Cloud > Clients > Web client 1 (JavaScript origins)
+
+
+YANG HARUS KAMU LAKUKAN SEKALI (di dashboard Supabase)
+------------------------------------------------------
+1. Jalankan SQL
+   Supabase > SQL Editor > New query > paste isi supabase/user_accounts.sql > Run.
+   (Menambah kolom user_id di tabel sell_requests.)
+
+2. Alamat website (wajib, untuk Google)
+   Supabase > Authentication > URL Configuration
+     Site URL      : alamat website kamu, mis. https://qirastore.com
+     Redirect URLs : tambahkan
+                     http://localhost:3000/auth/callback**
+                     https://qirastore.com/auth/callback**   (ganti dgn domain kamu)
+
+3. Login Google
+   a. Google Cloud Console > APIs & Services > Credentials
+      > Create credentials > OAuth client ID > Web application.
+      Authorized redirect URI:
+        https://<ID-PROJECT-SUPABASE>.supabase.co/auth/v1/callback
+      (alamat persisnya tertulis di Supabase > Authentication > Providers > Google)
+   b. Salin Client ID & Client Secret ke
+      Supabase > Authentication > Providers > Google > Enable > Save.
+
+4. Login OTP nomor HP
+   Supabase > Authentication > Providers > Phone > Enable.
+   Pilih penyedia SMS (Twilio, MessageBird, Vonage, atau Textlocal) dan isi
+   kunci API-nya. Pengiriman SMS dikenai biaya oleh penyedia tersebut.
+   Untuk mencoba tanpa biaya: isi "Test Phone Numbers and OTPs" di halaman
+   yang sama, mis. 6281234567890=123456. Nomor itu bisa login dengan kode 123456.
+
+   Selama langkah 4 belum diisi, tombol "Kirim kode OTP" akan menampilkan
+   pesan "Login dengan nomor HP belum aktif" dan user tetap bisa pakai Google.
+
+
+FILE BARU / BERUBAH
+  proxy.ts                      memperbarui sesi login di setiap request
+  lib/supabase/server.ts        klien Supabase server + getCurrentUser()
+  lib/supabase/client.ts        klien Supabase browser
+  lib/auth-redirect.ts          alamat kembali setelah login (aman)
+  app/auth/callback/route.ts    tujuan kembali dari Google
+  app/masuk/                    halaman Masuk / Daftar
+  app/transaksi/page.tsx        halaman Transaksi saya
+  app/sell/page.tsx             wajib login sebelum isi data diri
+  app/sell/SellForm.tsx         form data diri (nama & nomor HP terisi otomatis)
+  app/api/sell/route.ts         menolak pengajuan tanpa login, simpan user_id
+  components/Navbar.tsx         tombol Masuk / Transaksi saya
+  components/SignOutButton.tsx  tombol Keluar
+  supabase/user_accounts.sql    perubahan tabel
+
+PERUBAHAN 9 Nov 2026 - DAFTAR DENGAN GOOGLE + USERNAME & PASSWORD
+  - Login nomor HP (OTP) dihapus dari halaman /masuk.
+  - Halaman /masuk punya 2 pilihan: "Sudah punya akun" dan "Belum punya akun".
+  - Daftar: pilih akun Google -> halaman /lengkapi-akun: nama, username,
+    password (email otomatis dari Google, tidak bisa diubah).
+  - Masuk: dengan Google, ATAU username/email + password.
+  - Akun yang belum lengkap tidak bisa mengajukan jual / buka Transaksi saya.
+  - WAJIB SEKALI: jalankan supabase/profiles.sql di Supabase SQL Editor.
+  - Pastikan Supabase > Authentication > Sign In / Providers > Email aktif
+    (dibutuhkan untuk masuk dengan password). Provider Phone boleh dimatikan.
+
+======================================================================
+PERUBAHAN 9 Nov 2026 - LUPA PASSWORD DENGAN KODE EMAIL
+======================================================================
+- Di /masuk (tab "Sudah punya akun") ada link "Lupa password?" -> /lupa-password.
+- Langkah 1: user isi username/email -> kode verifikasi dikirim ke email akun.
+  (Jawaban selalu "kode dikirim" walau akun tidak ada, supaya orang lain
+  tidak bisa menebak akun mana yang terdaftar.)
+- Langkah 2: user isi kode + password baru -> password diganti dan user
+  langsung masuk. Tombol "Kirim ulang kode" aktif lagi setelah 60 detik.
+
+WAJIB di Supabase:
+1. Authentication -> Emails -> "Reset Password": ganti isi template dengan
+   supabase/email-reset-password.html (template bawaan hanya berisi link,
+   tidak ada kodenya). Kode muncul lewat {{ .Token }}.
+2. Email bawaan Supabase hanya mengirim ke alamat anggota tim project dan
+   dibatasi beberapa email per jam. Untuk user sungguhan pasang SMTP sendiri
+   (Authentication -> Emails -> SMTP Settings), misalnya Resend/Brevo.
+
+======================================================================
+PERUBAHAN 9 Nov 2026 - PERBAIKAN KEAMANAN
+======================================================================
+- Parameter ?next= tidak bisa lagi dipakai untuk mengarahkan user ke situs lain.
+- Batas percobaan (rate limit): login user, lupa password, kode reset,
+  login admin (5x / 15 menit), pengajuan jual, dan statistik pengunjung.
+- Tombol Keluar di admin sekarang mematikan sesi di server (tabel admin_sessions).
+- Header keamanan: website tidak bisa ditampilkan di iframe situs lain, dll.
+
+WAJIB: jalankan supabase/security.sql di Supabase -> SQL Editor.
+Sebelum itu, LOGIN ADMIN TIDAK BISA (muncul pesan "Login admin belum siap").
+Batas percobaan sementara memakai memori server sampai SQL dijalankan.

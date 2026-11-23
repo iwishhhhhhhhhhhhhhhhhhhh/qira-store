@@ -1,0 +1,36 @@
+QIRA STORE - TRAFFIC & SEO DI DASHBOARD ADMIN
+=============================================
+
+Lihat di: /admin > menu "Traffic & SEO"
+
+YANG DICATAT (tanpa cookie, tanpa menyimpan alamat IP)
+  - Pengunjung, kunjungan halaman, sesi, lama di halaman, "langsung pergi"
+  - Pengajuan & konversi (pengajuan dibagi sesi)
+  - Grafik per hari / per jam, jam ramai (WIB)
+  - Halaman paling dilihat & halaman masuk (pintu masuk dari Google dll)
+  - Sumber pengunjung: Google, Instagram, WhatsApp, TikTok, langsung, dll
+  - Kampanye UTM, mis. link bio: https://domainkamu.com/?utm_source=instagram&utm_campaign=bio
+  - Kata yang dicari di kolom cari website
+  - Perangkat, browser, sistem, negara & kota (terisi setelah online)
+  - Corong jual: masuk > katalog > detail HP > kondisi > data diri > terkirim
+  - Link rusak (404) dan 25 kunjungan terbaru
+  Kunjungan bot mesin pencari dan kunjungan saat admin sedang login tidak dihitung.
+  Kunjungan dari localhost (uji coba) disembunyikan, kecuali dicentang.
+
+SEKALI SAJA
+  1. Supabase > SQL Editor > New query > paste isi supabase/analytics.sql > Run.
+  2. Saat website online, isi di hosting (Environment Variables):
+       NEXT_PUBLIC_SITE_URL=https://domainkamu.com
+     supaya sitemap.xml & robots.txt memakai domain asli.
+  3. Daftarkan domain di Google Search Console, lalu kirim
+     https://domainkamu.com/sitemap.xml (menu Sitemaps).
+
+FILE BARU
+  supabase/analytics.sql              tabel page_views
+  components/Analytics.tsx            pencatat kunjungan (dipasang di app/layout.tsx)
+  app/api/track/route.ts              menerima catatan kunjungan
+  app/api/admin/analytics/route.ts    ringkasan untuk admin
+  app/admin/panels/TrafficPanel.tsx   tampilan menu Traffic & SEO
+  app/sitemap.ts, app/robots.ts       sitemap.xml & robots.txt untuk Google
+  app/not-found.tsx                   halaman 404 (tercatat sebagai link rusak)
+  lib/analytics.ts, lib/site-url.ts

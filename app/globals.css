@@ -1,0 +1,502 @@
+@import "tailwindcss";
+
+/* Dark mode berbasis class: aktif di dalam elemen yang punya class "dark"
+   (dipakai oleh dashboard admin). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token desain website publik (sesuai design/qira-store-redesign.figcraft). */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Palet dari logo: oranye Q, arang tulisan, biru es layar HP. */
+  --color-ink: #232323;
+  --color-ink-2: #303030;
+  --color-body: #3a3a3a;
+  --color-muted: #66615c;
+  --color-faint: #8f8a84;
+  --color-line: #e9e4dd;
+  --color-line-2: #f2eee8;
+  --color-paper: #faf7f3;
+
+  /* brand = oranye logo yang sedikit digelapkan supaya teks putih tetap
+     terbaca (kontras ±4.5:1). brand-bright = oranye persis logo, hanya untuk
+     aksen dekoratif (bar loading, garis, ilustrasi). */
+  --color-brand: #cf4e1b;
+  --color-brand-dark: #b4410f;
+  --color-brand-bright: #f16b34;
+  --color-brand-tint: #fdf0e8;
+  --color-brand-line: #f6d3c1;
+
+  --color-sky: #bbf2ff;
+  --color-sky-tint: #ebfbff;
+  --color-sky-ink: #0b6378;
+
+  --color-success: #17714a;
+  --color-success-tint: #e6f4ec;
+
+  /* Peringatan/galat: merah bata, beda jelas dari oranye brand. */
+  --color-amber: #b42318;
+  --color-amber-tint: #fef3f2;
+  --color-amber-line: #f6d0cb;
+
+  /* Teks di atas latar arang (footer, panel gelap). */
+  --color-on-ink: #bdb8b2;
+  --color-on-ink-faint: #8f8a84;
+}
+
+/* ============================================================================
+   DASHBOARD ADMIN
+   Warna admin memakai variabel CSS supaya mode terang/gelap cukup ditukar di
+   satu tempat (.admin-shell dan .admin-shell.dark di bawah). Pakai lewat
+   utility biasa: bg-adm-surface, text-adm-fg-2, border-adm-line, dst.
+   ========================================================================== */
+@theme inline {
+  --color-adm-canvas: var(--adm-canvas);
+  --color-adm-surface: var(--adm-surface);
+  --color-adm-subtle: var(--adm-subtle);
+  --color-adm-hover: var(--adm-hover);
+  --color-adm-line: var(--adm-line);
+  --color-adm-line-strong: var(--adm-line-strong);
+  --color-adm-fg: var(--adm-fg);
+  --color-adm-fg-2: var(--adm-fg-2);
+  --color-adm-fg-3: var(--adm-fg-3);
+
+  --color-adm-primary: var(--adm-primary);
+  --color-adm-primary-hover: var(--adm-primary-hover);
+  --color-adm-on-primary: var(--adm-on-primary);
+
+  --color-adm-accent: var(--adm-accent);
+  --color-adm-accent-fg: var(--adm-accent-fg);
+  --color-adm-accent-soft: var(--adm-accent-soft);
+
+  --color-adm-ok: var(--adm-ok);
+  --color-adm-ok-soft: var(--adm-ok-soft);
+  --color-adm-warn: var(--adm-warn);
+  --color-adm-warn-soft: var(--adm-warn-soft);
+  --color-adm-bad: var(--adm-bad);
+  --color-adm-bad-soft: var(--adm-bad-soft);
+  --color-adm-info: var(--adm-info);
+  --color-adm-info-soft: var(--adm-info-soft);
+
+  /* Warna data grafik (sudah dicek aman buta warna, terang & gelap). */
+  --color-adm-s1: var(--adm-s1);
+  --color-adm-s2: var(--adm-s2);
+
+  /* Sidebar arang, sama di mode terang dan gelap. */
+  --color-adm-side: var(--adm-side);
+  --color-adm-side-fg: var(--adm-side-fg);
+  --color-adm-side-fg-strong: var(--adm-side-fg-strong);
+  --color-adm-side-hover: var(--adm-side-hover);
+  --color-adm-side-line: var(--adm-side-line);
+}
+
+.admin-shell {
+  color-scheme: light;
+  --adm-canvas: #f6f5f3;
+  --adm-surface: #ffffff;
+  --adm-subtle: #faf9f7;
+  --adm-hover: #f2f0ec;
+  --adm-line: #e8e5e0;
+  --adm-line-strong: #d8d3cc;
+  --adm-fg: #1d1c1a;
+  --adm-fg-2: #5b5650;
+  --adm-fg-3: #8a847c;
+
+  --adm-primary: #1f1e1c;
+  --adm-primary-hover: #3a3734;
+  --adm-on-primary: #ffffff;
+
+  --adm-accent: #cf4e1b;
+  --adm-accent-fg: #b4410f;
+  --adm-accent-soft: #fdf0e8;
+
+  --adm-ok: #157347;
+  --adm-ok-soft: #e8f5ed;
+  --adm-warn: #9a5800;
+  --adm-warn-soft: #fdf3e1;
+  --adm-bad: #b42318;
+  --adm-bad-soft: #fdefed;
+  --adm-info: #0b6378;
+  --adm-info-soft: #e6f7fb;
+
+  --adm-s1: #e0602c;
+  --adm-s2: #2a78d6;
+
+  --adm-side: #1a1918;
+  --adm-side-fg: #a39e96;
+  --adm-side-fg-strong: #f5f3f0;
+  --adm-side-hover: rgb(255 255 255 / 0.06);
+  --adm-side-line: rgb(255 255 255 / 0.08);
+
+  background: var(--adm-canvas);
+  color: var(--adm-fg);
+}
+
+.admin-shell.dark {
+  color-scheme: dark;
+  --adm-canvas: #121110;
+  --adm-surface: #1b1a18;
+  --adm-subtle: #1f1e1c;
+  --adm-hover: #282623;
+  --adm-line: #2e2c29;
+  --adm-line-strong: #3d3a36;
+  --adm-fg: #eceae6;
+  --adm-fg-2: #aaa59d;
+  --adm-fg-3: #79746c;
+
+  --adm-primary: #f1eeea;
+  --adm-primary-hover: #ffffff;
+  --adm-on-primary: #1a1918;
+
+  --adm-accent: #ec6f3b;
+  --adm-accent-fg: #f59a6f;
+  --adm-accent-soft: rgb(236 111 59 / 0.14);
+
+  --adm-ok: #5cc98a;
+  --adm-ok-soft: rgb(92 201 138 / 0.12);
+  --adm-warn: #f0b451;
+  --adm-warn-soft: rgb(240 180 81 / 0.12);
+  --adm-bad: #f27a6d;
+  --adm-bad-soft: rgb(242 122 109 / 0.12);
+  --adm-info: #6fd3ea;
+  --adm-info-soft: rgb(111 211 234 / 0.12);
+
+  --adm-s1: #e46a37;
+  --adm-s2: #3987e5;
+
+  --adm-side: #0e0d0c;
+  --adm-side-line: rgb(255 255 255 / 0.07);
+}
+
+/* Bilah gulir tipis yang mengikuti tema admin. */
+.admin-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-line-strong) transparent;
+}
+
+.admin-shell ::selection {
+  background: color-mix(in srgb, var(--adm-accent) 22%, transparent);
+}
+
+/* ============================================================================
+   MOTION
+   Aturan: gerak hanya dipakai kalau menjelaskan sesuatu — HP yang sama
+   berpindah halaman, pilihan yang baru diklik, harga yang berubah, langkah
+   maju/mundur. Jarak kecil (≤ 12px), durasi pendek (150–420ms), melambat di
+   akhir, tanpa pantulan. Tidak ada yang berputar terus kecuali baris model.
+   ========================================================================== */
+@theme static {
+  /* Melambat halus di akhir (dipakai juga oleh utility `ease-out`). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Semua `transition` Tailwind ikut sedikit lebih lembut. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Angka harga sejajar per digit. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Jangkar section tidak tertutup header yang menempel. */
+html {
+  scroll-padding-top: 84px;
+}
+
+/* Baris kartu yang bergeser otomatis (beranda). Isi digandakan 2x,
+   lalu digeser -50% supaya putarannya mulus tanpa jeda. */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee {
+  overflow: hidden;
+  padding-block: 8px 16px; /* ruang untuk efek kartu terangkat & bayangan */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Pengguna yang mematikan animasi: baris bisa digeser manual. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Gulir halus ke #cara-kerja, #faq, dst. (Next.js mematikannya sementara saat
+   pindah halaman karena <html data-scroll-behavior="smooth">.) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    interpolate-size: allow-keywords; /* supaya tinggi bisa dianimasikan ke "auto" */
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Muncul sekali
+--------------------------------------------------------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero beranda: hanya saat website pertama dibuka. Setelah pindah halaman
+     (TopLoader memasang html[data-navigated]) transisi halaman yang bekerja,
+     supaya tidak ada dua animasi bertumpuk. --i = urutan elemen. */
+  html:not([data-navigated]) .intro {
+    animation: rise-in 640ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+
+  .rise-in {
+    animation: rise-in 480ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  .fade-in {
+    animation: fade-in 240ms var(--ease-out) backwards;
+  }
+
+  .pop-in {
+    animation: pop-in 220ms var(--ease-out) backwards;
+  }
+
+  /* Garis langkah di alur jual terisi dari kiri. */
+  .grow-x {
+    transform-origin: left;
+    animation: grow-x 520ms var(--ease-out) 180ms backwards;
+  }
+
+  /* Centang yang "digambar" (halaman pengajuan terkirim). Path memakai pathLength="1". */
+  .draw-check path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 420ms var(--ease-out) 280ms forwards;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Muncul saat digulir (beranda). Terikat ke posisi gulir, tanpa JavaScript.
+   Browser yang belum mendukung langsung menampilkan isinya.
+--------------------------------------------------------------------------- */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal var(--ease-out) both;
+      animation-timeline: view();
+      /* Selesai setelah elemen naik ±140px dari bawah layar; --i memberi jeda
+         kecil untuk item yang sejajar (mis. 4 langkah cara kerja). */
+      animation-range: entry calc(var(--i, 0) * 28px) entry calc(140px + var(--i, 0) * 28px);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Header: bayangan tipis muncul begitu halaman mulai digulir.
+--------------------------------------------------------------------------- */
+@keyframes header-raise {
+  to {
+    box-shadow: 0 10px 24px -18px rgb(15 23 32 / 0.28);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-raise linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 72px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   FAQ: jawaban membuka/menutup dengan halus (browser lama: langsung).
+--------------------------------------------------------------------------- */
+@supports selector(::details-content) {
+  .faq::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+  }
+
+  .faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq::details-content {
+      transition:
+        block-size 340ms var(--ease-out),
+        opacity 260ms var(--ease-out),
+        content-visibility 340ms allow-discrete;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Transisi antarhalaman (React <ViewTransition>, lihat components/PageTransition)
+--------------------------------------------------------------------------- */
+::view-transition {
+  pointer-events: none; /* klik tetap sampai ke halaman selama transisi */
+}
+
+/* Header jadi titik tetap: tidak ikut bergeser atau berkedip. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 8px;
+  }
+}
+@keyframes vt-slide-in {
+  from {
+    translate: var(--vt-x) 0;
+  }
+}
+@keyframes vt-slide-out {
+  to {
+    translate: var(--vt-x) 0;
+  }
+}
+
+/* Pindah halaman biasa: yang lama cepat pergi, yang baru datang pelan. */
+::view-transition-old(.page-fade) {
+  animation: 140ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page-fade) {
+  animation:
+    240ms var(--ease-out) 90ms both vt-fade-in,
+    360ms var(--ease-out) 90ms both vt-rise;
+}
+
+/* Alur jual (Model → Memori → Kondisi → Data diri): maju bergeser ke kiri,
+   kembali bergeser ke kanan. Jaraknya kecil, cukup untuk memberi arah. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    300ms var(--ease-in-out) both vt-slide-out;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    240ms var(--ease-out) 100ms both vt-fade-in,
+    380ms var(--ease-out) both vt-slide-in;
+}
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --vt-x: -20px;
+}
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --vt-x: 20px;
+}
+
+/* Foto HP yang sama "pindah" dari kartu ke halaman detail. Kedua gambar
+   disamakan tingginya supaya HP tidak terlihat dobel saat berpindah. */
+::view-transition-group(.phone-morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+  mix-blend-mode: multiply; /* latar putih foto menyatu, seperti di halaman */
+}
+::view-transition-old(.phone-morph),
+::view-transition-new(.phone-morph) {
+  height: 100%;
+  width: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

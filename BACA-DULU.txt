@@ -1,0 +1,38 @@
+QIRA STORE - TAMPILAN DASHBOARD ADMIN BARU (sidebar + dark mode)
+================================================================
+
+CARA PASANG
+  1. Stop "npm run dev" (Ctrl + C).
+  2. Extract zip ini ke folder root project (yang ada package.json),
+     pilih Replace kalau ditanya.
+  3. Jalankan lagi: npm run dev, buka /admin, tekan Ctrl + Shift + R.
+
+ISI ZIP (8 file)
+  app/globals.css                          (ganti - tambah 1 baris dark mode)
+  app/admin/AdminDashboard.tsx             (ganti - kerangka sidebar + header)
+  app/admin/panels/shared.ts               (baru - helper & tipe bersama)
+  app/admin/panels/OverviewPanel.tsx       (baru - halaman Dashboard/ringkasan)
+  app/admin/panels/GadgetsPanel.tsx        (baru - Manajemen Gadget)
+  app/admin/panels/RulesPanel.tsx          (baru - Aturan Potongan)
+  app/admin/panels/SellRequestsPanel.tsx   (baru - Pengajuan Penjualan)
+
+STRUKTUR AKHIR
+  app/
+  |-- globals.css
+  `-- admin/
+      |-- AdminDashboard.tsx
+      |-- AdminLoginForm.tsx
+      |-- page.tsx
+      `-- panels/
+          |-- shared.ts
+          |-- OverviewPanel.tsx
+          |-- GadgetsPanel.tsx
+          |-- RulesPanel.tsx
+          `-- SellRequestsPanel.tsx
+
+CATATAN
+  - Dark mode hanya berlaku di dashboard admin dan pilihannya tersimpan
+    di browser. Website publik tidak terpengaruh.
+  - Di layar HP, sidebar otomatis jadi ikon saja.
+  - Butuh update "aturan potongan" sebelumnya (lib/price-calculator.ts dan
+    app/api/admin/deduction-rules) - sudah kamu pasang.
