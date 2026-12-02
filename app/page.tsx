@@ -9,7 +9,7 @@ import { getActiveDeductionRules } from "@/lib/deduction-rules";
 import { getMaxPriceFromBase } from "@/lib/price-calculator";
 import { formatRupiah, gadgetTitle } from "@/lib/format";
 import { getPublishedReviews } from "@/lib/reviews";
-import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
+import TestimonialMarquee from "@/components/ui/marquee-01";
 import Stars from "@/components/Stars";
 
 export const dynamic = "force-dynamic";
@@ -371,8 +371,8 @@ export default async function Home() {
 
             </div>
 
-            <div className="reveal pb-20 md:pb-24">
-              <StaggerTestimonials
+            <div className="reveal mt-8 pb-20 md:pb-24">
+              <TestimonialMarquee
                 items={reviewData.reviews.map((review) => ({
                   id: review.id,
                   name: review.display_name,
