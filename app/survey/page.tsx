@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import type { GadgetBrand } from "@/data/gadgets";
 import Navbar from "@/components/Navbar";
 import PhoneImage from "@/components/PhoneImage";
@@ -21,7 +21,7 @@ import {
   type DeductionGroup,
   type DeductionRule,
 } from "@/lib/price-calculator";
-import { formatRupiah, formatRupiahShort, gadgetTitle } from "@/lib/format";
+import { gadgetTitle } from "@/lib/format";
 
 function findModel(catalog: GadgetBrand[], modelId: string) {
   for (const brand of catalog) {
@@ -41,16 +41,12 @@ function groupCopy(group: DeductionGroup) {
   if (/baterai|battery/.test(name))
     return { question: "Berapa kesehatan baterainya?", hint: "Pengaturan › Baterai › Kesehatan Baterai", normal: "90% ke atas" };
   if (group.mode === "multiple" && /fungsi/.test(name))
-    return { question: "Ada fungsi yang bermasalah?", hint: "Pilih semua yang bermasalah. Lewati jika semuanya normal.", normal: "Normal" };
+    return { question: "Ada fungsi yang bermasalah?", hint: "Pilih semua yang bermasalah, atau pilih Normal.", normal: "Normal" };
   return {
     question: group.name,
     hint: group.mode === "multiple" ? "Pilih jika berlaku" : "Pilih satu",
     normal: "Normal, tidak ada masalah",
   };
-}
-
-function impactLabel(rule: DeductionRule) {
-  return rule.type === "percent" ? `−${rule.value}%` : `−${formatRupiahShort(rule.value)}`;
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
@@ -120,14 +116,12 @@ function ConditionsSkeleton() {
 
 function ConditionTile({
   label,
-  impact,
   illustration,
   selected,
   multiple,
   onSelect,
 }: {
   label: string;
-  impact: string | null;
   illustration: ReturnType<typeof illustrationFor>;
   selected: boolean;
   multiple: boolean;
@@ -155,15 +149,6 @@ function ConditionTile({
       </span>
 
       <span className="mt-9 px-3 text-[15px] font-semibold leading-snug text-ink">{label}</span>
-      <span
-        className={`tabular mt-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${
-          impact
-            ? `text-amber ${selected ? "bg-white" : "bg-amber-tint"}`
-            : `text-brand-dark ${selected ? "bg-white" : "bg-brand-tint"}`
-        }`}
-      >
-        {impact ?? "Tanpa potongan"}
-      </span>
 
       <ConditionIllustration
         kind={illustration}
@@ -192,6 +177,10 @@ function SurveyForm() {
   const [rulesLoading, setRulesLoading] = useState(true);
   const [rulesError, setRulesError] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Grup yang sudah dijawab. Harga baru tampil setelah semua grup terjawab.
+  const [answered, setAnswered] = useState<string[]>([]);
+  const markAnswered = (group: DeductionGroup) =>
+    setAnswered((current) => (current.includes(group.name) ? current : [...current, group.name]));
 
   // Ambil daftar HP dari database.
   useEffect(() => {
@@ -257,6 +246,7 @@ function SurveyForm() {
 
   // Pilih satu kondisi dalam grup (atau "" untuk kondisi normal).
   const selectSingle = (group: DeductionGroup, ruleId: string) => {
+    markAnswered(group);
     setSelectedIds((current) => [
       ...current.filter((id) => !group.rules.some((rule) => rule.id === id)),
       ...(ruleId ? [ruleId] : []),
@@ -264,7 +254,8 @@ function SurveyForm() {
   };
 
   // Centang / hapus centang kondisi pada grup "boleh beberapa".
-  const toggleMultiple = (ruleId: string) => {
+  const toggleMultiple = (group: DeductionGroup, ruleId: string) => {
+    markAnswered(group);
     setSelectedIds((current) =>
       current.includes(ruleId)
         ? current.filter((id) => id !== ruleId)
@@ -319,7 +310,9 @@ function SurveyForm() {
     deductions: rules.filter((rule) => selectedIds.includes(rule.id)),
     basePrice: model.basePrice,
   });
-  const canContinue = !rulesLoading && !rulesError && result !== null && result.total > 0;
+  const answeredCount = groups.filter((group) => answered.includes(group.name)).length;
+  const complete = !rulesLoading && !rulesError && answeredCount === groups.length;
+  const canContinue = complete && result !== null && result.total > 0;
 
   const handleContinue = () => {
     if (!result || !canContinue) return;
@@ -360,7 +353,7 @@ function SurveyForm() {
           Bagaimana kondisi HP kamu?
         </h1>
         <p className="mt-2 text-muted">
-          Pilih gambar yang paling mirip dengan HP kamu. Estimasi langsung berubah.
+          Pilih gambar yang paling mirip dengan HP kamu. Setelah semua terjawab, harga penawaran langsung muncul.
         </p>
 
         <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
@@ -384,7 +377,8 @@ function SurveyForm() {
                 const copy = groupCopy(group);
                 const multiple = group.mode === "multiple";
                 const selectedInGroup = group.rules.find((rule) => selectedIds.includes(rule.id))?.id ?? "";
-                const tileCount = group.rules.length + (multiple ? 0 : 1);
+                const isAnswered = answered.includes(group.name);
+                const tileCount = group.rules.length + 1;
 
                 return (
                   <fieldset
@@ -408,25 +402,21 @@ function SurveyForm() {
                       aria-label={copy.question}
                       className={`mt-5 grid grid-cols-2 gap-3 ${tileCount >= 4 ? "md:grid-cols-4" : "md:grid-cols-3"}`}
                     >
-                      {!multiple && (
-                        <ConditionTile
-                          label={copy.normal}
-                          impact={null}
-                          illustration={illustrationFor(group.name, null)}
-                          selected={selectedInGroup === ""}
-                          multiple={false}
-                          onSelect={() => selectSingle(group, "")}
-                        />
-                      )}
+                      <ConditionTile
+                        label={copy.normal}
+                        illustration={illustrationFor(group.name, null)}
+                        selected={isAnswered && selectedInGroup === ""}
+                        multiple={false}
+                        onSelect={() => selectSingle(group, "")}
+                      />
                       {group.rules.map((rule) => (
                         <ConditionTile
                           key={rule.id}
                           label={rule.label}
-                          impact={impactLabel(rule)}
                           illustration={illustrationFor(group.name, rule.label)}
-                          selected={multiple ? selectedIds.includes(rule.id) : selectedInGroup === rule.id}
+                          selected={multiple ? selectedIds.includes(rule.id) : isAnswered && selectedInGroup === rule.id}
                           multiple={multiple}
-                          onSelect={() => (multiple ? toggleMultiple(rule.id) : selectSingle(group, rule.id))}
+                          onSelect={() => (multiple ? toggleMultiple(group, rule.id) : selectSingle(group, rule.id))}
                         />
                       ))}
                     </div>
@@ -460,80 +450,55 @@ function SurveyForm() {
             </div>
 
             {result ? (
-              <>
-                <p className="px-5 pt-5 text-[13px] font-semibold text-ink">Rincian harga</p>
-                {/* Baris potongan muncul/hilang dengan halus saat kondisi dipilih. */}
-                <dl className="px-5 pb-1 text-sm">
-                  <div className="flex justify-between gap-4 pt-3">
-                    <dt className="text-muted">Harga dasar model</dt>
-                    <dd className="tabular font-medium text-body">{formatRupiah(result.basePrice)}</dd>
-                  </div>
-                  {result.storageAdjustment > 0 && (
-                    <div className="flex justify-between gap-4 pt-3">
-                      <dt className="text-muted">Tambahan memori {formatStorage(storage)}</dt>
-                      <dd className="tabular shrink-0 font-medium text-brand">+ {formatRupiah(result.storageAdjustment)}</dd>
-                    </div>
-                  )}
-                  <AnimatePresence initial={false}>
-                    {result.deductions.map((line) => (
-                      <motion.div
-                        key={line.id}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0, transition: { duration: 0.18 } }}
-                        className="overflow-hidden"
-                      >
-                        <div className="flex justify-between gap-4 pt-3">
-                          <dt className="text-muted">
-                            {line.group_name}: {line.label.toLowerCase()}
-                            {line.type === "percent" ? ` (${line.value}%)` : ""}
-                          </dt>
-                          <dd className="tabular shrink-0 font-medium text-amber">− {formatRupiah(line.amount)}</dd>
-                        </div>
-                      </motion.div>
-                    ))}
-                    {result.deductions.length === 0 && (
-                      <motion.div
-                        key="none"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0, transition: { duration: 0.18 } }}
-                        className="overflow-hidden text-muted"
-                      >
-                        <p className="pt-3">Belum ada potongan kondisi.</p>
-                      </motion.div>
+              <div className="p-5">
+                <p className="text-[13px] font-semibold text-ink">Harga penawaran</p>
+                {complete ? (
+                  <div className="fade-in">
+                    <AnimatedPrice
+                      value={Math.max(result.total, 0)}
+                      className="tabular mt-2 block text-[34px] font-bold leading-none tracking-[-0.02em] text-ink"
+                    />
+                    {result.total <= 0 && (
+                      <p className="fade-in mt-3 rounded-lg bg-amber-tint px-3 py-2 text-[13px] text-amber">
+                        Kondisi HP ini belum bisa kami beri penawaran online. Silakan hubungi tim Qira Store.
+                      </p>
                     )}
-                  </AnimatePresence>
-                </dl>
-
-                <div className="p-5">
-                  <div className="h-px bg-line-2" />
-                  <p className="mt-4 text-[13px] text-muted">Estimasi harga</p>
-                  <AnimatedPrice
-                    value={result.total}
-                    className="tabular mt-1 block text-[34px] font-bold leading-none tracking-[-0.02em] text-ink"
-                  />
-
-                  {result.total <= 0 && (
-                    <p className="fade-in mt-3 rounded-lg bg-amber-tint px-3 py-2 text-[13px] text-amber">
-                      Total potongan melebihi harga HP. Silakan hubungi tim Qira Store.
+                  </div>
+                ) : (
+                  <div className="mt-3 rounded-xl bg-paper p-4">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-content-center rounded-full bg-white text-muted">
+                        <LockKeyhole size={16} aria-hidden />
+                      </span>
+                      <p className="text-sm leading-snug text-muted">
+                        Jawab semua pertanyaan kondisi untuk melihat harga penawaran.
+                      </p>
+                    </div>
+                    <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line-2" aria-hidden>
+                      <span
+                        className="block h-full rounded-full bg-brand transition-[width] duration-300"
+                        style={{ width: `${groups.length ? (answeredCount / groups.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <p className="tabular mt-2 text-xs text-muted">
+                      {answeredCount} dari {groups.length} pertanyaan terjawab
                     </p>
-                  )}
+                  </div>
+                )}
 
-                  <button
-                    type="button"
-                    onClick={handleContinue}
-                    disabled={!canContinue}
-                    className="mt-5 hidden w-full items-center justify-center gap-2 rounded-[10px] bg-brand px-6 py-4 font-semibold text-white transition hover:bg-brand-dark enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-faint lg:flex"
-                  >
-                    Lanjut ajukan penjualan <ArrowRight size={16} />
-                  </button>
-                  <p className="mt-4 text-xs leading-relaxed text-faint">
-                    Harga akhir ditentukan setelah HP diperiksa. Jika kondisinya sesuai, harganya sama
-                    dengan estimasi.
-                  </p>
-                </div>
-              </>
+                <button
+                  type="button"
+                  onClick={handleContinue}
+                  disabled={!canContinue}
+                  className="mt-5 hidden w-full items-center justify-center gap-2 rounded-[10px] bg-brand px-6 py-4 font-semibold text-white transition hover:bg-brand-dark enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-faint lg:flex"
+                >
+                  Lanjut ajukan penjualan <ArrowRight size={16} />
+                </button>
+                <p className="mt-4 text-xs leading-relaxed text-faint">
+                  Harga akhir ditentukan setelah HP diperiksa. Jika kondisinya sesuai, harganya sama
+                  dengan penawaran ini.
+                </p>
+              </div>
             ) : (
               <p className="p-5 text-sm text-muted">Harga model ini belum tersedia. Silakan pilih model lain.</p>
             )}
@@ -550,8 +515,14 @@ function SurveyForm() {
         >
           <div className="mx-auto flex max-w-[1200px] items-center gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted">Estimasi harga</p>
-              <AnimatedPrice value={result.total} className="tabular block text-xl font-bold text-ink" />
+              <p className="text-xs text-muted">Harga penawaran</p>
+              {complete ? (
+                <AnimatedPrice value={Math.max(result.total, 0)} className="tabular block text-xl font-bold text-ink" />
+              ) : (
+                <p className="tabular text-sm font-semibold text-ink">
+                  {answeredCount}/{groups.length} pertanyaan terjawab
+                </p>
+              )}
             </div>
             <button
               type="button"

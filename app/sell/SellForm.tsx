@@ -132,7 +132,7 @@ export default function SellForm({ initialName, initialPhone }: { initialName: s
         ["Merek", brand || "-"],
         ["Model", model || "-"],
         ["Memori", storage ? formatStorage(storage) : "-"],
-        ["Kondisi dipilih", conditions.length ? `${conditions.length} potongan` : "Tanpa potongan"],
+        ["Kondisi", conditions.length ? `${conditions.length} catatan kondisi` : "Semua normal"],
       ].map(([label, value]) => (
         <div key={label} className="flex justify-between gap-4">
           <dt className="text-muted">{label}</dt>
