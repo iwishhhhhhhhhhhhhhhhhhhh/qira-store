@@ -1,7 +1,7 @@
 import Stars from "@/components/Stars";
 
 /*
- * Ulasan yang bergeser otomatis dalam dua baris berlawanan arah
+ * Ulasan yang bergeser otomatis dalam satu baris
  * (diadaptasi dari "testimonial marquee" 21st.dev). Animasi memakai
  * .marquee / .marquee-track di globals.css: berhenti saat di-hover,
  * dan bisa digeser manual bila pengguna mematikan animasi.
@@ -72,12 +72,10 @@ function Row({ items, reverse, duration }: { items: MarqueeReview[]; reverse?: b
 
 export default function TestimonialMarquee({ items }: { items: MarqueeReview[] }) {
   if (items.length === 0) return null;
-  const secondRow = [...items].reverse();
 
   return (
-    <div className="flex flex-col gap-1" aria-label="Ulasan pelanggan">
+    <div aria-label="Ulasan pelanggan">
       <Row items={items} duration={45} />
-      <Row items={secondRow} reverse duration={50} />
     </div>
   );
 }
