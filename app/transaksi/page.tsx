@@ -12,6 +12,9 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { loginHref } from "@/lib/auth-redirect";
 import { formatStorage } from "@/lib/price-calculator";
 import { formatRupiah, gadgetTitle } from "@/lib/format";
+import { getReviewsForReferences } from "@/lib/reviews";
+import Stars from "@/components/Stars";
+import ReviewForm from "./ReviewForm";
 
 export const metadata: Metadata = {
   title: "Transaksi Saya | Qira Store",
@@ -115,6 +118,11 @@ export default async function TransactionsPage() {
   if (error) console.error("Gagal memuat transaksi user:", error.message);
   const requests = (data ?? []) as SellRequest[];
 
+  // Ulasan yang sudah ditulis untuk transaksi selesai.
+  const reviews = await getReviewsForReferences(
+    requests.filter((item) => item.status === "completed").map((item) => item.reference)
+  );
+
   const meta = user.user_metadata ?? {};
   const accountName = String(profile.full_name ?? meta.full_name ?? meta.name ?? "") || null;
   const accountId = `@${profile.username}`;
@@ -191,6 +199,22 @@ export default async function TransactionsPage() {
                         <p className="tabular text-xl font-bold text-ink">{formatRupiah(item.estimated_price)}</p>
                       </div>
                     </div>
+
+                    {item.status === "completed" && (
+                      <div className="mt-4 border-t border-line-2 pt-4">
+                        {reviews.get(item.reference) ? (
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-semibold text-ink">Ulasanmu</span>
+                              <Stars value={reviews.get(item.reference)!.rating} size={14} />
+                            </div>
+                            <p className="mt-1.5 text-sm leading-relaxed text-muted">“{reviews.get(item.reference)!.comment}”</p>
+                          </div>
+                        ) : (
+                          <ReviewForm reference={item.reference} />
+                        )}
+                      </div>
+                    )}
                   </li>
                 );
               })}

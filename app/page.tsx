@@ -8,6 +8,8 @@ import { getGadgetCatalog } from "@/lib/gadget-catalog";
 import { getActiveDeductionRules } from "@/lib/deduction-rules";
 import { getMaxPriceFromBase } from "@/lib/price-calculator";
 import { formatRupiah, gadgetTitle } from "@/lib/format";
+import { getPublishedReviews } from "@/lib/reviews";
+import Stars from "@/components/Stars";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,10 @@ const faqs = [
   },
 ];
 
+function reviewDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(value));
+}
+
 // Urutan elemen untuk animasi bertahap (.intro / .reveal di globals.css).
 function order(i: number) {
   return { "--i": i } as React.CSSProperties;
@@ -66,7 +72,11 @@ function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string;
 }
 
 export default async function Home() {
-  const [brands, { rules }] = await Promise.all([getGadgetCatalog(), getActiveDeductionRules()]);
+  const [brands, { rules }, reviewData] = await Promise.all([
+    getGadgetCatalog(),
+    getActiveDeductionRules(),
+    getPublishedReviews(6),
+  ]);
 
   const models = brands
     .flatMap((brand) =>
@@ -332,6 +342,63 @@ export default async function Home() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </section>
+        )}
+
+        {/* ULASAN PELANGGAN */}
+        {reviewData.reviews.length > 0 && (
+          <section id="ulasan" className="bg-white">
+            <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24 xl:px-0">
+              <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-brand">Ulasan pelanggan</p>
+                  <h2 className="mt-3 text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[40px]">
+                    Kata mereka yang sudah menjual
+                  </h2>
+                </div>
+                <div className="flex items-center gap-4">
+                  <p className="tabular text-[44px] font-bold leading-none tracking-[-0.02em] text-ink">
+                    {reviewData.average.toFixed(1).replace(".", ",")}
+                  </p>
+                  <div>
+                    <Stars value={reviewData.average} size={18} />
+                    <p className="mt-1 text-sm text-muted">dari {reviewData.total} ulasan</p>
+                  </div>
+                </div>
+              </div>
+
+              <ul className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {reviewData.reviews.map((review, index) => (
+                  <li
+                    key={review.id}
+                    style={order(index)}
+                    className="reveal flex flex-col rounded-2xl border border-line bg-paper p-6"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <Stars value={review.rating} size={15} />
+                      {review.is_sample && (
+                        <span className="rounded-full bg-line-2 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                          Contoh
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-4 flex-1 text-[15px] leading-relaxed text-body">“{review.comment}”</p>
+                    <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+                      <span className="grid h-9 w-9 shrink-0 place-content-center rounded-full bg-brand-tint text-sm font-bold text-brand-dark">
+                        {review.display_name.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{review.display_name}</p>
+                        <p className="truncate text-[13px] text-muted">
+                          {review.device ? `Jual ${review.device} · ` : ""}
+                          {reviewDate(review.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         )}

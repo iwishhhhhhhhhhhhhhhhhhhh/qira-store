@@ -20,6 +20,7 @@ export const LIMITS = {
   adminLoginIp: { max: 5, windowSeconds: 15 * 60 },
   trackIp: { max: 120, windowSeconds: 60 },
   sellUser: { max: 10, windowSeconds: 60 * 60 },
+  reviewUser: { max: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, Rule>;
 
 const memory = new Map<string, { hits: number; resetAt: number }>();
