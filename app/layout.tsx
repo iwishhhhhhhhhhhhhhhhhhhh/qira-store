@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Qira Store | Jual HP Bekas dengan Harga yang Jelas",
   description:
-    "Cek estimasi harga HP bekas kamu berdasarkan model, memori, dan kondisinya. Rincian potongan terlihat sebelum kamu menjual.",
+    "Cek estimasi harga HP bekas kamu berdasarkan model, memori, dan kondisinya. Harga penawaran langsung keluar setelah kamu mengisi kondisi HP.",
 };
 
 export default function RootLayout({

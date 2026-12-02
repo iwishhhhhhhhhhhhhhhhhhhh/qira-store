@@ -27,7 +27,6 @@ function useSignedIn() {
 const navigation = [
   { name: "Jual HP", href: "/catalog" },
   { name: "Cara Kerja", href: "/#cara-kerja" },
-  { name: "Potongan Harga", href: "/#potongan-harga" },
   { name: "FAQ", href: "/#faq" },
 ];
 

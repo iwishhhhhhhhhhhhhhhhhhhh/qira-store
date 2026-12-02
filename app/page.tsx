@@ -5,7 +5,6 @@ import Footer from "@/components/Footer";
 import PhoneImage from "@/components/PhoneImage";
 import PageTransition, { NAV_FORWARD } from "@/components/PageTransition";
 import { getGadgetCatalog } from "@/lib/gadget-catalog";
-import { getActiveDeductionRules } from "@/lib/deduction-rules";
 import { getMaxPriceFromBase } from "@/lib/price-calculator";
 import { formatRupiah, gadgetTitle } from "@/lib/format";
 import { getPublishedReviews } from "@/lib/reviews";
@@ -32,7 +31,7 @@ const faqs = [
   },
   {
     q: "Bagaimana kalau kondisi HP ternyata berbeda saat diperiksa?",
-    a: "Harga dihitung ulang memakai aturan potongan yang sama untuk kondisi yang ditemukan. Kamu boleh menerima harga baru atau membatalkan penjualan.",
+    a: "Harga dihitung ulang sesuai kondisi yang ditemukan saat pemeriksaan. Kamu boleh menerima harga baru atau membatalkan penjualan.",
   },
   {
     q: "Data apa saja yang perlu saya siapkan?",
@@ -73,9 +72,8 @@ function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string;
 }
 
 export default async function Home() {
-  const [brands, { rules }, reviewData] = await Promise.all([
+  const [brands, reviewData] = await Promise.all([
     getGadgetCatalog(),
-    getActiveDeductionRules(),
     getPublishedReviews(10),
   ]);
 
@@ -95,8 +93,6 @@ export default async function Home() {
   // Kartu di hero: model dengan harga tertinggi di database.
   const top = models[0];
 
-  const ruleRows = [...rules].sort((a, b) => a.sort_order - b.sort_order).slice(0, 8);
-
   return (
     <PageTransition>
       <main className="min-h-screen bg-white text-body">
@@ -111,8 +107,8 @@ export default async function Home() {
                 Jual HP bekasmu dengan harga yang jelas sejak awal.
               </h1>
               <p className="intro mt-6 max-w-[620px] text-lg leading-relaxed text-muted" style={order(2)}>
-                Pilih model, memori, dan kondisi HP. Kamu langsung lihat estimasi harga beserta
-                rincian potongannya, lalu putuskan mau jual atau tidak.
+                Pilih model, memori, dan kondisi HP. Harga penawaran langsung
+                muncul di akhir, lalu putuskan mau jual atau tidak.
               </p>
 
               <form
@@ -155,7 +151,7 @@ export default async function Home() {
               )}
 
               <ul className="intro mt-7 flex flex-wrap gap-x-7 gap-y-3" style={order(5)}>
-                {["Gratis cek harga", "Rincian potongan terbuka", "Dibayar setelah HP dicek"].map((item) => (
+                {["Gratis cek harga", "Penawaran langsung keluar", "Dibayar setelah HP dicek"].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm font-medium text-body">
                     <Check size={17} strokeWidth={2.5} className="text-brand" />
                     {item}
@@ -296,60 +292,9 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* POTONGAN HARGA */}
-        {ruleRows.length > 0 && (
-          <section id="potongan-harga" className="bg-ink">
-            <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-4 py-20 sm:px-6 md:py-24 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-24 xl:px-0">
-              <div className="reveal">
-                <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-sky">Potongan harga</p>
-                <h2 className="mt-5 text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-white md:text-[40px]">
-                  Kamu tahu persis dari mana angkanya
-                </h2>
-                <p className="mt-5 text-[17px] leading-relaxed text-on-ink">
-                  Setiap kondisi punya potongan tetap, dalam persen atau rupiah. Selama kondisi HP sesuai
-                  dengan yang kamu isi, tidak ada potongan lain saat pemeriksaan.
-                </p>
-                <Link
-                  href="/catalog"
-                  className="mt-7 inline-flex items-center gap-2 rounded-[10px] bg-white px-[18px] py-[11px] font-semibold text-ink transition hover:bg-paper active:scale-[0.98]"
-                >
-                  Coba hitung <ArrowRight size={16} />
-                </Link>
-              </div>
-
-              <div className="reveal" style={order(1)}>
-                {/* Di HP kolom "Bagian" pindah ke atas nama kondisi, jadi tabel tidak perlu digeser ke samping. */}
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-white/20 text-xs font-semibold uppercase tracking-[0.06em] text-on-ink-faint">
-                      <th className="hidden w-[120px] pb-3 font-semibold sm:table-cell">Bagian</th>
-                      <th className="pb-3 font-semibold">Kondisi</th>
-                      <th className="pb-3 pl-4 text-right font-semibold">Potongan</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ruleRows.map((rule) => (
-                      <tr key={rule.id} className="border-b border-white/10">
-                        <td className="hidden py-3.5 text-[13px] font-medium text-on-ink-faint sm:table-cell">{rule.group_name}</td>
-                        <td className="py-3.5 text-[15px] text-white">
-                          <span className="block text-xs font-medium text-on-ink-faint sm:hidden">{rule.group_name}</span>
-                          {rule.label}
-                        </td>
-                        <td className="tabular whitespace-nowrap py-3.5 pl-4 text-right text-[15px] font-semibold text-[#ff9f78]">
-                          {rule.type === "percent" ? `${rule.value}%` : formatRupiah(rule.value)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
-
         {/* ULASAN PELANGGAN */}
         {reviewData.reviews.length > 0 && (
-          <section id="ulasan" className="bg-white">
+          <section id="ulasan" className="border-t border-line-2 bg-white">
             <div className="mx-auto max-w-[1200px] px-4 pb-4 pt-20 sm:px-6 md:pt-24 xl:px-0">
               <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div>

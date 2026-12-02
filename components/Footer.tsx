@@ -14,7 +14,6 @@ const baseColumns = [
     title: "Bantuan",
     links: [
       { name: "Cara kerja", href: "/#cara-kerja" },
-      { name: "Potongan harga", href: "/#potongan-harga" },
       { name: "Pertanyaan umum", href: "/#faq" },
     ],
   },
