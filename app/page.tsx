@@ -9,6 +9,7 @@ import { getActiveDeductionRules } from "@/lib/deduction-rules";
 import { getMaxPriceFromBase } from "@/lib/price-calculator";
 import { formatRupiah, gadgetTitle } from "@/lib/format";
 import { getPublishedReviews } from "@/lib/reviews";
+import { StaggerTestimonials } from "@/components/ui/stagger-testimonials";
 import Stars from "@/components/Stars";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +76,7 @@ export default async function Home() {
   const [brands, { rules }, reviewData] = await Promise.all([
     getGadgetCatalog(),
     getActiveDeductionRules(),
-    getPublishedReviews(6),
+    getPublishedReviews(10),
   ]);
 
   const models = brands
@@ -349,7 +350,7 @@ export default async function Home() {
         {/* ULASAN PELANGGAN */}
         {reviewData.reviews.length > 0 && (
           <section id="ulasan" className="bg-white">
-            <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24 xl:px-0">
+            <div className="mx-auto max-w-[1200px] px-4 pb-4 pt-20 sm:px-6 md:pt-24 xl:px-0">
               <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-brand">Ulasan pelanggan</p>
@@ -368,37 +369,23 @@ export default async function Home() {
                 </div>
               </div>
 
-              <ul className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {reviewData.reviews.map((review, index) => (
-                  <li
-                    key={review.id}
-                    style={order(index)}
-                    className="reveal flex flex-col rounded-2xl border border-line bg-paper p-6"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <Stars value={review.rating} size={15} />
-                      {review.is_sample && (
-                        <span className="rounded-full bg-line-2 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                          Contoh
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-4 flex-1 text-[15px] leading-relaxed text-body">“{review.comment}”</p>
-                    <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                      <span className="grid h-9 w-9 shrink-0 place-content-center rounded-full bg-brand-tint text-sm font-bold text-brand-dark">
-                        {review.display_name.charAt(0).toUpperCase()}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-ink">{review.display_name}</p>
-                        <p className="truncate text-[13px] text-muted">
-                          {review.device ? `Jual ${review.device} · ` : ""}
-                          {reviewDate(review.created_at)}
-                        </p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+            </div>
+
+            <div className="reveal pb-20 md:pb-24">
+              <StaggerTestimonials
+                items={reviewData.reviews.map((review) => ({
+                  id: review.id,
+                  name: review.display_name,
+                  rating: review.rating,
+                  comment: review.comment,
+                  meta: `${review.device ? `Jual ${review.device} · ` : ""}${reviewDate(review.created_at)}`,
+                }))}
+              />
+              {reviewData.reviews.some((review) => review.is_sample) && (
+                <p className="mx-auto mt-4 max-w-[1200px] px-4 text-center text-xs text-faint sm:px-6">
+                  Ulasan di atas adalah contoh tampilan untuk demo website.
+                </p>
+              )}
             </div>
           </section>
         )}
